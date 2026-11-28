@@ -1,3 +1,4 @@
+import os
 from typing import Optional, List, Dict
 from agents.agent import Agent
 from agents.deals import Deal, Opportunity
@@ -11,7 +12,8 @@ import json
 class AutonomousPlanningAgent(Agent):
     name = "Autonomous Planning Agent"
     color = Agent.GREEN
-    MODEL = "gpt-5.1"
+    # Read from PLANNING_MODEL in .env; fall back to gpt-5.1 if not set.
+    MODEL = os.getenv("PLANNING_MODEL", "gpt-5.1")
 
     def __init__(self, collection):
         """

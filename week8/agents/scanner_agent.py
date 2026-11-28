@@ -1,3 +1,4 @@
+import os
 from typing import Optional, List
 from openai import OpenAI
 from agents.deals import ScrapedDeal, DealSelection
@@ -5,7 +6,8 @@ from agents.agent import Agent
 
 
 class ScannerAgent(Agent):
-    MODEL = "gpt-6-luna"
+    # Read from SCANNER_MODEL in .env; fall back to gpt-6-luna if not set.
+    MODEL = os.getenv("SCANNER_MODEL", "gpt-6-luna")
 
     SYSTEM_PROMPT = """You identify and summarize the 5 most detailed deals from a list, by selecting deals that have the most detailed, high quality description and the most clear price.
     Respond strictly in JSON with no explanation, using this format. You should provide the price as a number derived from the description. If the price of a deal isn't clear, do not include that deal in your response.

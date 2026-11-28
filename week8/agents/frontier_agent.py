@@ -1,15 +1,21 @@
+import os
 import re
 from typing import List, Dict
 from openai import OpenAI
 from sentence_transformers import SentenceTransformer
+from dotenv import load_dotenv
 from agents.agent import Agent
+
+load_dotenv(override=True)
 
 
 class FrontierAgent(Agent):
     name = "Frontier Agent"
     color = Agent.BLUE
 
-    MODEL = "gpt-4o-mini"
+    # MODEL is set in __init__ so load_dotenv() has already run before os.getenv() is called.
+    # The class-level "gpt-4o-mini" that existed here was dead code — __init__ overwrote it
+    # immediately, so no call site ever saw it.
 
     def __init__(self, collection):
         """
@@ -18,7 +24,8 @@ class FrontierAgent(Agent):
         """
         self.log("Initializing Frontier Agent")
         self.client = OpenAI()
-        self.MODEL = "gpt-5.1"
+        # Read from FRONTIER_MODEL in .env; fall back to gpt-5.1 if not set.
+        self.MODEL = os.getenv("FRONTIER_MODEL", "gpt-5.1")
         self.log("Frontier Agent is setting up with OpenAI")
         self.collection = collection
         self.model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
