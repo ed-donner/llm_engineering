@@ -1,3 +1,4 @@
+import os
 from openai import OpenAI
 from dotenv import load_dotenv
 from chromadb import PersistentClient
@@ -9,8 +10,9 @@ from tenacity import retry, wait_exponential
 
 load_dotenv(override=True)
 
-# MODEL = "openai/gpt-6-luna"
-MODEL = "groq/openai/gpt-oss-120b"
+# Read from LLM_MODEL in .env; fall back to groq/openai/gpt-oss-120b if not set.
+# To switch to the OpenAI path, set LLM_MODEL=openai/gpt-6-luna in .env.
+MODEL = os.getenv("LLM_MODEL", "groq/openai/gpt-oss-120b")
 DB_NAME = str(Path(__file__).parent.parent / "preprocessed_db")
 KNOWLEDGE_BASE_PATH = Path(__file__).parent.parent / "knowledge-base"
 SUMMARIES_PATH = Path(__file__).parent.parent / "summaries"

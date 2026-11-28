@@ -10,7 +10,8 @@ from langchain_openai import OpenAIEmbeddings
 
 from dotenv import load_dotenv
 
-MODEL = "gpt-6-luna"
+# Read from LLM_MODEL in .env; fall back to gpt-6-luna if not set.
+MODEL = os.getenv("LLM_MODEL", "gpt-6-luna")
 
 DB_NAME = str(Path(__file__).parent.parent / "vector_db")
 KNOWLEDGE_BASE = str(Path(__file__).parent.parent / "knowledge-base")

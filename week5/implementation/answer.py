@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_chroma import Chroma
@@ -10,7 +11,8 @@ from dotenv import load_dotenv
 
 load_dotenv(override=True)
 
-MODEL = "gpt-6-luna"
+# Read from LLM_MODEL in .env; fall back to gpt-6-luna if not set.
+MODEL = os.getenv("LLM_MODEL", "gpt-6-luna")
 DB_NAME = str(Path(__file__).parent.parent / "vector_db")
 
 # embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")

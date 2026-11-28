@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from openai import OpenAI
 from dotenv import load_dotenv
@@ -11,7 +12,8 @@ from tenacity import retry, wait_exponential
 
 load_dotenv(override=True)
 
-MODEL = "openai/gpt-6-luna"
+# Read from LLM_MODEL in .env; fall back to openai/gpt-6-luna if not set.
+MODEL = os.getenv("LLM_MODEL", "openai/gpt-6-luna")
 
 DB_NAME = str(Path(__file__).parent.parent / "preprocessed_db")
 collection_name = "docs"

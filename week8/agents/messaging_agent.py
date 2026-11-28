@@ -10,7 +10,8 @@ pushover_url = "https://api.pushover.net/1/messages.json"
 class MessagingAgent(Agent):
     name = "Messaging Agent"
     color = Agent.WHITE
-    MODEL = "anthropic/claude-haiku-5-5"
+    # Read from MESSAGING_MODEL in .env; fall back to claude-haiku-5-5 if not set.
+    MODEL = os.getenv("MESSAGING_MODEL", "anthropic/claude-haiku-5-5")
 
     def __init__(self):
         """
