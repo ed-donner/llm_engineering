@@ -122,7 +122,6 @@ celerybeat.pid
 *.sage.py
 
 # Environments
-.env
 .venv
 env/
 venv/
@@ -217,3 +216,5 @@ week8/*.pth
 # Editor swap files, which can hold a copy of .env
 *.swp
 *.swo
+config.bat
+node_modules
