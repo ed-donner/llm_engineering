@@ -29,3 +29,23 @@ ollama pull llama3.2
 Confirm [http://localhost:11434/](http://localhost:11434/) shows Ollama running.
 
 Select the `.venv (Python 3.12.x)` Jupyter kernel.
+
+## Day 4 — Airline assistant + set price tool
+
+`day4_set_ticket_price.ipynb` — exercise from `week2/day4.ipynb`:
+
+1. SQLite-backed `get_ticket_price` / `set_ticket_price`
+2. Both exposed as OpenAI tools (JSON schemas)
+3. Multi-round tool loop with name→function dispatch (no `if` chain)
+
+Creates local `prices.db` next to the notebook (gitignored via `week2/**/prices.db`).
+
+### Setup
+
+`.env` needs:
+
+```
+OPENAI_API_KEY=...
+```
+
+Optional Ollama: uncomment the Ollama lines in the init cell (`llama3.2`).
