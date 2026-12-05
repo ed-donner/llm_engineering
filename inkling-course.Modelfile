@@ -1,0 +1,10 @@
+# Course alias for Ed Donner's AI Engineer Core Track.
+# Same weights as inkling-2-mini (no extra disk), with a 32k context instead of
+# your Ollama-wide 128k default, so a loaded copy uses far less memory.
+#
+# Create or update:  ollama create inkling-course -f inkling-course.Modelfile
+# Check:             ollama show inkling-course   (renderer/parser inkling2, thinking + tools)
+FROM inkling-2-mini
+RENDERER inkling2
+PARSER inkling2
+PARAMETER num_ctx 32768
