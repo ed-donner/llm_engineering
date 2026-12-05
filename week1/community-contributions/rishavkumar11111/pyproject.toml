@@ -1,0 +1,16 @@
+[project]
+name = "rishavkumar11111-week1-day1"
+version = "0.1.0"
+description = "Week 1 Day 1 notebook and website scraper contribution"
+requires-python = ">=3.11"
+dependencies = [
+    "beautifulsoup4>=4.13.4",
+    "ipykernel>=6.29.5",
+    "openai>=1.97.1",
+    "playwright>=1.55.0",
+    "python-dotenv>=1.1.1",
+    "requests>=2.32.4",
+]
+
+[tool.uv]
+package = false
