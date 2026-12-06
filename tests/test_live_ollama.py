@@ -12,7 +12,6 @@ Every test skips itself when Ollama is not reachable.
 
 from __future__ import annotations
 
-import base64
 import json
 import platform
 
@@ -43,7 +42,6 @@ if not TAGS:
 
 CHAT = cfg.local_chat_model()
 EMBED = cfg.local_embed_model()
-IMAGE = cfg.local_image_model()
 KNOWN_EMBED_SIZES = {"bge-m3": 1024, "mxbai-embed-large": 1024, "nomic-embed-text": 768}
 
 
@@ -243,13 +241,11 @@ def test_embeddings_have_expected_size(client):
 
 
 @pytest.mark.slow
-def test_image_generation(client):
-    if IMAGE not in TAGS:
-        pytest.skip(f"Run: ollama pull {IMAGE}")
-    result = client.images.generate(
-        model=IMAGE, prompt="a red apple on a desk", size="512x512", n=1
-    )
-    png = base64.b64decode(result.data[0].b64_json)
+@pytest.mark.skipif(platform.system() != "Darwin", reason="mflux runs on Apple Silicon")
+def test_local_image_is_png():
+    if cfg._image_cli() is None:
+        pytest.skip(f"Install the image tool: {cfg.IMAGE_INSTALL}")
+    png = cfg.local_image_png("a red apple on a desk", size="512x512")
     assert png[:4] == b"\x89PNG"
 
 

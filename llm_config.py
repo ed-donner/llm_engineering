@@ -16,6 +16,7 @@ In a notebook or a weekN/*.py file:
 
 from __future__ import annotations
 
+import base64
 import os
 import platform
 import shutil
@@ -28,7 +29,19 @@ from typing import Any
 from dotenv import load_dotenv
 from openai import OpenAI
 
-load_dotenv(override=True)
+ENV_FILE = Path(__file__).resolve().with_name(".env")
+
+
+def load_env(path: Path = ENV_FILE) -> bool:
+    """Load the repo-root .env (the one next to this file).
+
+    python-dotenv's default search stops at the first .env above the current folder,
+    so a stray week1/.env would hide the repo-root settings from every week1 notebook.
+    """
+    return load_dotenv(path, override=True)
+
+
+load_env()
 
 # Thinking levels Inkling 2 Mini accepts. Ed's notebooks use none/minimal/low/medium/high.
 INKLING_LEVELS = ("none", "minimal", "low", "medium", "high", "xhigh", "max")
@@ -49,10 +62,6 @@ def local_chat_model() -> str:
 
 def local_embed_model() -> str:
     return _env("LOCAL_EMBED_MODEL", "bge-m3")
-
-
-def local_image_model() -> str:
-    return _env("LOCAL_IMAGE_MODEL", "x/z-image-turbo")
 
 
 def default_level() -> str:
@@ -202,9 +211,63 @@ def vector_db_name(cloud_name: str) -> str:
 # ---------------------------------------------------------------- images and speech (Week 2 Day 5)
 
 
-def image_model(cloud_model: str = "gpt-image-1-mini") -> str:
-    """For chat_client().images.generate(model=image_model(), ...). Ollama image models run on macOS."""
-    return local_image_model() if use_local() else cloud_model
+IMAGE_INSTALL = "uv tool install mflux"
+
+
+def _image_cli() -> str | None:
+    """mflux's Z-Image Turbo CLI, installed as a uv tool (Ollama dropped image generation in v0.32.6)."""
+    candidates = [
+        os.getenv("LOCAL_IMAGE_CLI", ""),
+        shutil.which("mflux-generate-z-image-turbo") or "",
+        str(Path.home() / ".local" / "bin" / "mflux-generate-z-image-turbo"),
+    ]
+    return next((c for c in candidates if c and Path(c).exists()), None)
+
+
+def local_image_png(prompt: str, size: str = "1024x1024") -> bytes:
+    """Z-Image Turbo (Apache 2.0) on Apple Silicon through mflux; returns PNG bytes."""
+    cli = _image_cli()
+    if cli is None:
+        raise FileNotFoundError(
+            f"mflux CLI not found; install it with: {IMAGE_INSTALL}"
+        )
+    width, height = (int(n) for n in size.lower().split("x"))
+    with tempfile.TemporaryDirectory() as folder:
+        out = Path(folder) / "image.png"
+        subprocess.run(
+            [
+                cli,
+                "--prompt",
+                prompt,
+                "--width",
+                str(width),
+                "--height",
+                str(height),
+                "--steps",
+                _env("LOCAL_IMAGE_STEPS", "4"),
+                "--quantize",
+                _env("LOCAL_IMAGE_QUANTIZE", "8"),
+                "--output",
+                str(out),
+            ],
+            check=True,
+            capture_output=True,
+        )
+        return out.read_bytes()
+
+
+def image_png(
+    prompt: str,
+    size: str = "1024x1024",
+    cloud_model: str = "gpt-image-1-mini",
+    cloud_client: OpenAI | None = None,
+) -> bytes:
+    """Drop-in for Week 2 Day 5's image call: PNG bytes from Z-Image locally, Ed's model in the cloud."""
+    if use_local():
+        return local_image_png(prompt, size)
+    client = cloud_client if cloud_client is not None else OpenAI()
+    result = client.images.generate(model=cloud_model, prompt=prompt, size=size, n=1)
+    return base64.b64decode(result.data[0].b64_json)
 
 
 TTS_INSTALL = (

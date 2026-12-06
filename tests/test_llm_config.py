@@ -5,7 +5,9 @@ Run:  uv run pytest tests/test_llm_config.py
 
 from __future__ import annotations
 
+import base64
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from openai import OpenAI
@@ -27,17 +29,29 @@ def test_use_local_false_values(monkeypatch, value):
     assert cfg.use_local() is False
 
 
+def test_load_env_reads_the_file_it_is_given(tmp_path, monkeypatch):
+    monkeypatch.setenv("USE_LOCAL", "0")  # restored after the test
+    monkeypatch.setenv("LOCAL_CHAT_MODEL", "before")
+    env = tmp_path / ".env"
+    env.write_text("USE_LOCAL=1\nLOCAL_CHAT_MODEL=from-root-env\n")
+    assert cfg.load_env(env) is True
+    assert cfg.use_local() is True
+    assert cfg.local_chat_model() == "from-root-env"
+
+
+def test_env_file_is_next_to_llm_config():
+    assert cfg.ENV_FILE == Path(cfg.__file__).resolve().parent / ".env"
+
+
 def test_cloud_mode_returns_eds_names_unchanged(cloud_mode):
     assert cfg.chat_model("gpt-6-luna") == "gpt-6-luna"
     assert cfg.embedding_model("text-embedding-3-large") == "text-embedding-3-large"
-    assert cfg.image_model("gpt-image-1-mini") == "gpt-image-1-mini"
     assert cfg.vector_db_name("vector_db") == "vector_db"
 
 
 def test_local_mode_swaps_names(fake_ollama):
     assert cfg.chat_model("gpt-6-luna") == "inkling-2-mini"
     assert cfg.embedding_model() == "bge-m3"
-    assert cfg.image_model() == "x/z-image-turbo"
     assert cfg.vector_db_name("vector_db") == "vector_db_local"
 
 
@@ -238,3 +252,50 @@ def test_langchain_chat_cloud_keeps_eds_level(cloud_mode):
     llm = cfg.langchain_chat("gpt-6-luna", level="none")
     assert llm.model_name == "gpt-6-luna"
     assert llm.reasoning_effort == "none"
+
+
+# ---------------------------------------------------------------- images
+
+
+def test_local_image_cli_call(fake_ollama, monkeypatch, tmp_path):
+    cli = tmp_path / "mflux-generate-z-image-turbo"
+    cli.write_text("")
+    monkeypatch.setenv("LOCAL_IMAGE_CLI", str(cli))
+    seen = {}
+
+    def fake_run(args, check, capture_output):
+        seen["args"] = args
+        Path(args[args.index("--output") + 1]).write_bytes(b"\x89PNG-local")
+
+    monkeypatch.setattr(cfg.subprocess, "run", fake_run)
+    assert cfg.image_png("a pop-art city", size="512x768") == b"\x89PNG-local"
+    args = seen["args"]
+    assert args[0] == str(cli)
+    assert args[args.index("--width") + 1] == "512"
+    assert args[args.index("--height") + 1] == "768"
+    assert args[args.index("--steps") + 1] == "4"
+
+
+def test_local_image_missing_cli_raises_with_install_hint(
+    fake_ollama, monkeypatch, tmp_path
+):
+    monkeypatch.setenv("LOCAL_IMAGE_CLI", str(tmp_path / "nope"))
+    monkeypatch.setattr(cfg.shutil, "which", lambda name: None)
+    monkeypatch.setattr(cfg.Path, "home", lambda: tmp_path)
+    with pytest.raises(FileNotFoundError, match="uv tool install mflux"):
+        cfg.image_png("anything")
+
+
+def test_image_png_cloud_decodes_eds_b64(cloud_mode):
+    png = b"\x89PNG-cloud"
+    calls = {}
+
+    def generate(**kwargs):
+        calls.update(kwargs)
+        return SimpleNamespace(
+            data=[SimpleNamespace(b64_json=base64.b64encode(png).decode())]
+        )
+
+    client = SimpleNamespace(images=SimpleNamespace(generate=generate))
+    assert cfg.image_png("a city", cloud_client=client) == png
+    assert calls["model"] == "gpt-image-1-mini" and calls["size"] == "1024x1024"

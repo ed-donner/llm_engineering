@@ -11,8 +11,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from fake_ollama import FakeOllama
-
 
 def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addoption(
@@ -43,6 +41,8 @@ def pytest_collection_modifyitems(
 @pytest.fixture
 def fake_ollama(monkeypatch: pytest.MonkeyPatch):
     """A fake Ollama server; llm_config is pointed at it with USE_LOCAL=1."""
+    from fake_ollama import FakeOllama  # imported here: sys.path is set up above
+
     with FakeOllama() as server:
         monkeypatch.setenv("USE_LOCAL", "1")
         monkeypatch.setenv("OLLAMA_URL", server.url)
@@ -62,7 +62,8 @@ def _use_default_model_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in (
         "LOCAL_CHAT_MODEL",
         "LOCAL_EMBED_MODEL",
-        "LOCAL_IMAGE_MODEL",
+        "LOCAL_IMAGE_STEPS",
+        "LOCAL_IMAGE_QUANTIZE",
         "LOCAL_DEFAULT_EFFORT",
     ):
         monkeypatch.delenv(name, raising=False)
