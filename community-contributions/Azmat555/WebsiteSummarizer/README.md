@@ -15,7 +15,7 @@ source venv/bin/activate
 3. Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+pip install streamlit openai python-dotenv requests beautifulsoup4
 ```
 
 4. Run the Streamlit application:
@@ -25,11 +25,3 @@ streamlit run app.py
 ```
 
 5. Open the URL shown in your terminal (usually `http://localhost:****`).
-
-### Requirements
-
-- streamlit
-- openai
-- python-dotenv
-- requests
-- beautifulsoup4
