@@ -1,0 +1,20 @@
+gateway,company,model_names,model,endpoint,api_key,api_initial_str,comments
+none,google,gemini-3.1-flash-lite,gemini-3.1-flash-lite,https://generativelanguage.googleapis.com/v1beta/openai/,GOOGLE_API_KEY,AQ.Ab,tba
+none,openai,gpt-6-luna,gpt-6-luna,openai,OPENAI_API_KEY,sk-proj-,tba
+none,openai,gpt-oss-20b,gpt-oss-20b,openai,OPENAI_API_KEY,sk-proj-,Ultra-low-cost text generation and basic reasoning
+none,ollama,llama3.2,llama3.2,http://localhost:11434/v1,ollama,ollama,tba
+none,ollama,deepseek-r1:1.5b,deepseek-r1:1.5b,http://localhost:11434/v2,ollama,ollama,"Distilled - use Qwen and llama, apply synthetic data to deepseek"
+openrouter,openrouter,free,openrouter/free,https://openrouter.ai/api/v1,OPENROUTER_API_KEY,sk-or-,tba
+openrouter,google,gemini-3.1-flash-lite,google/gemini-3.1-flash-lite,https://openrouter.ai/api/v1,OPENROUTER_API_KEY,sk-or-,tba
+openrouter,openai,gpt-6-luna,openai/gpt-6-luna,https://openrouter.ai/api/v1,OPENROUTER_API_KEY,sk-or-,tba
+openrouter,openai,gpt-oss-20b,openai/gpt-oss-20b,https://openrouter.ai/api/v1,OPENROUTER_API_KEY,sk-or-,tba
+openrouter,deepseek,deepseek-v4-flash,deepseek/deepseek-v4-flash,https://openrouter.ai/api/v1,OPENROUTER_API_KEY,sk-or-,tba
+openrouter,nvidia,nemotron-3.5-super-vl:free,nvidia/nemotron-3.5-super-vl:free,https://openrouter.ai/api/v1,OPENROUTER_API_KEY,sk-or-,tba
+openrouter,anthropic,claude-haiku-5.5,anthropic/claude-haiku-5.5,https://openrouter.ai/api/v1,OPENROUTER_API_KEY,sk-or-,tba
+openrouter,moonshotai,kimi-k3.1-pro,moonshotai/kimi-k3.1-pro,https://openrouter.ai/api/v1,OPENROUTER_API_KEY,sk-or-,tba
+openrouter,x-ai,grok-4.7,x-ai/grok-4.7,https://openrouter.ai/api/v2,OPENROUTER_API_KEY,sk-or-,tba
+none,nvidia,nemotron-3.5-super-vl:free,nemotron-3.5-super-vl:free,tba,tba,tba,tba
+none,anthropic,claude-haiku-5.5,claude-haiku-5.5,https://api.anthropic.com/v1/,tba,tba,High-accuracy coding and agentic tasks where budget models struggle
+none,moonshotai,kimi-k3.1-pro,kimi-k3.1-pro,tba,tba,tba,Frontier-level open-weight reasoning and complex analysis.
+none,deepseek,na,na,https://api.deepseek.com/v1,tba,tba,tba
+none,x-ai,na,na,https://api.x.ai/v1,tba,tba,tba
