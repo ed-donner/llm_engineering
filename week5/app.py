@@ -14,9 +14,23 @@ def format_context(context):
     return result
 
 
+def message_text(message):
+    content = message["content"]
+    if isinstance(content, str):
+        return content
+    return "".join(
+        item.get("text", "") if isinstance(item, dict) else str(item)
+        for item in content
+    )
+
+
 def chat(history):
-    last_message = history[-1]["content"]
-    prior = history[:-1]
+    last_message = message_text(history[-1])
+    prior = [
+        {"role": message["role"], "content": message_text(message)}
+        for message in history[:-1]
+    ]
+
     answer, context = answer_question(last_message, prior)
     history.append({"role": "assistant", "content": answer})
     return history, format_context(context)
