@@ -1,0 +1,10 @@
+
+.env
+.venv/
+__pycache__/
+*.pyc
+memory.db
+chroma_db/
+emails.txt
+user_details.txt
+unknown_questions.txt
