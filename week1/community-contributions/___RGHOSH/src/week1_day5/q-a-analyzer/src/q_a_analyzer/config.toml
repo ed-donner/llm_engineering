@@ -1,0 +1,11 @@
+# config.toml
+[app]
+name = "Q&A Analyzer"
+default_provider = "ollama" # Can be "ollama" or "gemini"
+
+[providers.ollama]
+model = ""
+# host = "http://localhost:11434" # Uncomment to customize
+
+[providers.gemini]
+model = "gemini-2.0-flash"

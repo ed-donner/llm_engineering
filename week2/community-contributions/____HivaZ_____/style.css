@@ -1,0 +1,95 @@
+.gradio-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 auto !important;
+  padding: 16px 24px !important;
+  background: #0b1220 !important;
+}
+
+#flight-header {
+  background: linear-gradient(110deg, #172b46, #111b2b);
+  border: 1px solid #293e58;
+  border-radius: 18px;
+  padding: 18px 24px;
+  margin-bottom: 14px;
+}
+
+#flight-header h1 {
+  margin: 0;
+  color: #edf5ff;
+  font-size: 27px;
+}
+
+#flight-header p {
+  margin: 5px 0 0;
+  color: #9bb2cb;
+}
+
+#main-layout {
+  width: 100% !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+}
+
+#chat-panel,
+#workspace-panel {
+  min-width: 0 !important;
+  background: #111c2d !important;
+  border: 1px solid #29394e !important;
+  border-radius: 17px !important;
+  padding: 12px !important;
+}
+
+#chat-panel {
+  flex: 2 !important;
+}
+
+#workspace-panel {
+  flex: 1 !important;
+}
+
+#chatbot {
+  border: none !important;
+}
+
+#image-panel {
+  border-radius: 13px !important;
+  overflow: hidden;
+}
+
+#message-box {
+  width: 100% !important;
+}
+
+#message-box textarea {
+  background: #1b2a3e !important;
+  color: #ffffff !important;
+  border: 1px solid #38516d !important;
+  border-radius: 13px !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+#pending-panel {
+  border: 1px solid #9b7637 !important;
+  background: #292417 !important;
+  border-radius: 13px !important;
+  padding: 12px !important;
+}
+
+#confirm-btn,
+#cancel-btn {
+  border-radius: 11px !important;
+  font-weight: 600 !important;
+}
+
+#audio-panel {
+  background: #1b2a3e !important;
+  border: 1px solid #2c4058 !important;
+  border-radius: 13px !important;
+  padding: 8px !important;
+}
+
+footer {
+  display: none !important;
+}
