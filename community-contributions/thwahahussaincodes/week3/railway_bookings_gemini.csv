@@ -1,0 +1,6 @@
+booking_id,origin,destination,carrier,travel_class,passengers,total_price,currency,booking_status
+IR-99283410,New Delhi,Mumbai Central,Rajdhani Express,1A,2,9840.0,INR,Confirmed
+IR-11029384,Howrah Junction,Chennai Central,Coromandel Express,3AC,1,2150.0,INR,Waitlisted
+IR-55627192,Bangalore City,Hyderabad Deccan,Shatabdi Express,CC,3,4620.0,INR,Confirmed
+IR-88273645,Ahmedabad Junction,Jaipur Junction,Ashram Express,SL,4,1840.0,INR,Cancelled
+IR-33492817,Lucknow Charbagh,New Delhi,Vande Bharat Express,EC,1,2890.0,INR,Confirmed

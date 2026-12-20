@@ -1,0 +1,6 @@
+booking_id,origin,destination,carrier,travel_class,passengers,total_price,currency,booking_status
+21142,Mumbai Central,Hyderabad Decan,Indian Railways,3rd AC,2,150.0,INR,Confirmed
+42193,Kolkata Sealdah,New Delhi,IRCTC,2nd Seat,5,300.0,INR,Confirmed
+13891,Chennai Central,Bangalore Cantonment,Indian Railways,3rd AC,1,80.0,INR,Confirmed
+63582,Ahmedabad,Mumbai Central,IRCTC,2nd Seat,3,450.0,INR,Cancelled
+21063,Patna Junction,Varanasi Junction,Indian Railways,3rd AC,4,400.0,INR,Confirmed

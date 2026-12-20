@@ -1,0 +1,10 @@
+booking_id,origin,destination,carrier,travel_class,passengers,total_price,currency,booking_status
+IRB-2026-004821,New Delhi,Mumbai Central,Rajdhani Express,3A,2,4860,INR,Confirmed
+IRB-2026-005103,Chennai Central,Mysuru Junction,Shatabdi Express,CC,1,1245,INR,Confirmed
+IRB-2026-005244,Howrah Junction,New Delhi,Duronto Express,2A,3,11340,INR,Waitlisted
+IRB-2026-005386,Ahmedabad Junction,Mumbai Central,Shatabdi Express,EC,2,3980,INR,Confirmed
+IRB-2026-005417,Varanasi Junction,Lucknow Charbagh,Vande Bharat Express,CC,2,2860,INR,RAC
+IRB-2026-005628,Bengaluru City Junction,Hyderabad Deccan,Kacheguda Express,SL,4,1760,INR,Confirmed
+IRB-2026-005791,Pune Junction,Nagpur Junction,Garib Rath Express,3A,1,1125,INR,Cancelled
+IRB-2026-005842,Kochi Ernakulam Junction,Thiruvananthapuram Central,Jan Shatabdi Express,2S,3,555,INR,Confirmed
+IRB-2026-006014,Jaipur Junction,Agra Fort,Intercity Express,CC,2,1540,INR,Pending
