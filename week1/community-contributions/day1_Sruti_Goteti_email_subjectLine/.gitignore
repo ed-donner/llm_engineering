@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+credentials.json
+token.json
+.env
+.ipynb_checkpoints/
