@@ -13,7 +13,9 @@ def fetch_website_contents(url):
     Return the title and contents of the website at the given url;
     truncate to 2,000 characters as a sensible limit
     """
-    response = requests.get(url, headers=headers)
+    # Fail promptly if a site is unavailable or stops sending data.
+    response = requests.get(url, headers=headers, timeout=(5, 15))
+    response.raise_for_status()
     soup = BeautifulSoup(response.content, "html.parser")
     title = soup.title.string if soup.title else "No title found"
     if soup.body:
@@ -31,7 +33,8 @@ def fetch_website_links(url):
     I realize this is inefficient as we're parsing twice! This is to keep the code in the lab simple.
     Feel free to use a class and optimize it!
     """
-    response = requests.get(url, headers=headers)
+    response = requests.get(url, headers=headers, timeout=(5, 15))
+    response.raise_for_status()
     soup = BeautifulSoup(response.content, "html.parser")
     links = [link.get("href") for link in soup.find_all("a")]
     return [link for link in links if link]
