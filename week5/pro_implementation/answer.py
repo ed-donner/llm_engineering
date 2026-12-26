@@ -4,7 +4,7 @@ from chromadb import PersistentClient
 from litellm import completion
 from pydantic import BaseModel, Field
 from pathlib import Path
-from tenacity import retry, wait_exponential
+from tenacity import retry, stop_after_attempt, wait_exponential
 
 
 load_dotenv(override=True)
@@ -18,6 +18,7 @@ SUMMARIES_PATH = Path(__file__).parent.parent / "summaries"
 collection_name = "docs"
 embedding_model = "text-embedding-3-large"
 wait = wait_exponential(multiplier=1, min=10, max=240)
+stop = stop_after_attempt(7)
 
 openai = OpenAI()
 
@@ -50,8 +51,13 @@ class RankOrder(BaseModel):
     )
 
 
-@retry(wait=wait)
-def rerank(question, chunks):
+def show_error(retry_state):
+    """Print the error before each retry"""
+    print(f"Trying again after this error: {retry_state.outcome.exception()}", flush=True)
+
+
+@retry(wait=wait, stop=stop, before_sleep=show_error, reraise=True)
+def rerank(question, rewritten_question, chunks):
     system_prompt = """
 You are a document re-ranker.
 You are provided with a question and a list of relevant chunks of text from a query of a knowledge base.
@@ -59,7 +65,7 @@ The chunks are provided in the order they were retrieved; this should be approxi
 You must rank order the provided chunks by relevance to the question, with the most relevant chunk first.
 Reply only with the list of ranked chunk ids, nothing else. Include all the chunk ids you are provided with, reranked.
 """
-    user_prompt = f"The user has asked the following question:\n\n{question}\n\nOrder all the chunks of text by relevance to the question, from most relevant to least relevant. Include all the chunk ids you are provided with, reranked.\n\n"
+    user_prompt = f"The user has asked the following question:\n\n{question}\n\nBased on the conversation so far, the question was rewritten as:\n\n{rewritten_question}\n\nOrder all the chunks of text by relevance to the question, from most relevant to least relevant. Include all the chunk ids you are provided with, reranked.\n\n"
     user_prompt += "Here are the chunks:\n\n"
     for index, chunk in enumerate(chunks):
         user_prompt += f"# CHUNK ID: {index + 1}:\n\n{chunk.page_content}\n\n"
@@ -86,7 +92,7 @@ def make_rag_messages(question, history, chunks):
     )
 
 
-@retry(wait=wait)
+@retry(wait=wait, stop=stop, before_sleep=show_error, reraise=True)
 def rewrite_query(question, history=None):
     """Rewrite the user's question to be a more specific question that is more likely to surface relevant content in the Knowledge Base."""
     if history is None:
@@ -126,6 +132,7 @@ def merge_chunks(chunks, reranked):
     return merged
 
 
+@retry(wait=wait, stop=stop, before_sleep=show_error, reraise=True)
 def fetch_context_unranked(question):
     query = openai.embeddings.create(model=embedding_model, input=[question]).data[0].embedding
     results = collection.query(query_embeddings=[query], n_results=RETRIEVAL_K)
@@ -141,16 +148,20 @@ def fetch_context(original_question, history=None):
     chunks1 = fetch_context_unranked(original_question)
     chunks2 = fetch_context_unranked(rewritten_question)
     chunks = merge_chunks(chunks1, chunks2)
-    reranked = rerank(original_question, chunks)
+    reranked = rerank(original_question, rewritten_question, chunks)
     return reranked[:FINAL_K]
 
 
-@retry(wait=wait)
+@retry(wait=wait, stop=stop, before_sleep=show_error, reraise=True)
+def generate_answer(messages):
+    response = completion(model=MODEL, messages=messages)
+    return response.choices[0].message.content
+
+
 def answer_question(question: str, history: list[dict] = []) -> tuple[str, list]:
     """
     Answer a question using RAG and return the answer and the retrieved context
     """
     chunks = fetch_context(question, history)
     messages = make_rag_messages(question, history, chunks)
-    response = completion(model=MODEL, messages=messages)
-    return response.choices[0].message.content, chunks
+    return generate_answer(messages), chunks

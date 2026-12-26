@@ -6,7 +6,7 @@ from chromadb import PersistentClient
 from tqdm import tqdm
 from litellm import completion
 from multiprocessing import Pool
-from tenacity import retry, wait_exponential
+from tenacity import retry, stop_after_attempt, wait_exponential
 
 
 load_dotenv(override=True)
@@ -19,6 +19,7 @@ embedding_model = "text-embedding-3-large"
 KNOWLEDGE_BASE_PATH = Path(__file__).parent.parent / "knowledge-base"
 AVERAGE_CHUNK_SIZE = 100
 wait = wait_exponential(multiplier=1, min=10, max=240)
+stop = stop_after_attempt(7)
 
 
 WORKERS = 3
@@ -100,7 +101,17 @@ def make_messages(document):
     ]
 
 
-@retry(wait=wait)
+def show_error(retry_state):
+    """Print the error before each retry"""
+    print(f"Trying again after this error: {retry_state.outcome.exception()}", flush=True)
+
+
+def give_up(retry_state):
+    """Stop with a RuntimeError, because LiteLLM's own errors can't be passed back from a worker process"""
+    raise RuntimeError(f"Stopped after this error: {retry_state.outcome.exception()}")
+
+
+@retry(wait=wait, stop=stop, before_sleep=show_error, retry_error_callback=give_up)
 def process_document(document):
     messages = make_messages(document)
     response = completion(model=MODEL, extra_body={"reasoning_effort": "none"}, messages=messages, response_format=Chunks)
