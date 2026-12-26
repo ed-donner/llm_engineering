@@ -12,6 +12,7 @@ class AutonomousPlanningAgent(Agent):
     name = "Autonomous Planning Agent"
     color = Agent.GREEN
     MODEL = "gpt-5.1"
+    DEAL_THRESHOLD = 50
 
     def __init__(self, collection):
         """
@@ -48,13 +49,16 @@ class AutonomousPlanningAgent(Agent):
         """
         Run the tool to notify the user
         """
+        discount = estimated_true_value - deal_price
         if self.opportunity:
             self.log("Autonomous Planning agent is trying to notify the user a 2nd time; ignoring")
+        elif discount <= self.DEAL_THRESHOLD:
+            self.log(f"Autonomous Planning agent is ignoring a deal with discount ${discount:.2f}")
+            return f"Notification not sent: the discount must be more than ${self.DEAL_THRESHOLD}"
         else:
             self.log("Autonomous Planning agent is notifying user")
             self.messenger.notify(description, deal_price, estimated_true_value, url)
             deal = Deal(product_description=description, price=deal_price, url=url)
-            discount = estimated_true_value - deal_price
             self.opportunity = Opportunity(
                 deal=deal, estimate=estimated_true_value, discount=discount
             )
