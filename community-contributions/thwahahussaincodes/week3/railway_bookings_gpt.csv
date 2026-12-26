@@ -1,0 +1,6 @@
+booking_id,origin,destination,carrier,travel_class,passengers,total_price,currency,booking_status
+IRB-784203,New Delhi,Mumbai Central,Rajdhani Express,3A,2,6840,INR,Confirmed
+IRB-519672,Chennai Central,Mysuru Junction,Shatabdi Express,CC,1,1285,INR,Confirmed
+IRB-936148,Howrah Junction,New Delhi,Duronto Express,2A,3,11250,INR,Waitlisted
+IRB-261507,Ahmedabad Junction,Mumbai Central,Vande Bharat Express,EC,2,4920,INR,RAC
+IRB-803914,Bengaluru City,Hyderabad Deccan,Garib Rath Express,3A,1,1130,INR,Cancelled
