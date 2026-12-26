@@ -2,6 +2,7 @@ import logging
 import queue
 import threading
 import time
+import traceback
 import gradio as gr
 from deal_agent_framework import DealAgentFramework
 from log_utils import reformat
@@ -134,7 +135,13 @@ class App:
                 setup_logging(log_queue)
 
                 def worker():
-                    result = do_run()
+                    try:
+                        result = do_run()
+                    except Exception as e:
+                        # Show the error on the page, with the full details in the terminal
+                        logging.error(f"The run stopped with an error: {type(e).__name__}: {e}")
+                        traceback.print_exc()
+                        result = table_for(self.get_agent_framework().memory)
                     result_queue.put(result)
 
                 thread = threading.Thread(target=worker)

@@ -34,7 +34,9 @@ class MessagingAgent(Agent):
             "message": text,
             "sound": "cashregister",
         }
-        requests.post(pushover_url, data=payload)
+        response = requests.post(pushover_url, data=payload)
+        if not response.ok:
+            self.log(f"Pushover rejected the notification: {response.text}")
 
     def alert(self, opportunity: Opportunity):
         """
